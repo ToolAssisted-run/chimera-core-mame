@@ -15,10 +15,14 @@ import os
 import re
 import sys
 
-# GAME_CUSTOM is what a few fruit machine files wrap GAME in
-ARCADE = re.compile(r'^\s*GAME(L|_CUSTOM)?\s*\(', re.M)
+# GAME_CUSTOM is what a few fruit machine files wrap GAME in. A line may
+# start with a /* ... */ note before the macro: Naomi, Chihiro, Triforce,
+# Mega-Tech, Mega Play and Seibu Cats write each game's cartridge or disc
+# number there ("/* 0011 */ GAME( 2002, ggxx, ..."), and those six files were
+# left out of the build until the pattern allowed it (chimera issue 678)
+ARCADE = re.compile(r'^\s*(/\*.*?\*/\s*)*GAME(L|_CUSTOM)?\s*\(', re.M)
 # any machine at all: arcade, console, computer or other
-MACHINE = re.compile(r'^\s*(GAMEL?|GAME_CUSTOM|CONS|COMP|SYST)\s*\(', re.M)
+MACHINE = re.compile(r'^\s*(/\*.*?\*/\s*)*(GAMEL?|GAME_CUSTOM|CONS|COMP|SYST)\s*\(', re.M)
 
 
 def main():

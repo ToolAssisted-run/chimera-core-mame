@@ -322,3 +322,31 @@ another name never fired, so those controls shipped unbound on the keyboard.
 Checked on a virtual display: with 1, Return, left Shift and Up held, Chimera reports
 Number1, Enter, Shift and Up. Left and right names stay beside the merged one,
 for a setup with the merging off.
+
+## 2026-11-29: six driver files were left out of the build (Chimera issue 678)
+
+The reporter could not open Cannon Spike or Guilty Gear XX: "MAME has no
+machine named ggxx". `gen-filter.py` picks the driver files to build by
+looking for lines that begin with `GAME(`. Six files write a note before
+each game on the same line, the game's cartridge or disc number
+(`/* 0011 */ GAME( 2002, ggxx, ...`), so none of their games was found and
+the files were never built: `sega/naomi.cpp` (Naomi, Naomi 2 and Naomi
+GD-ROM), `sega/chihiro.cpp`, `sega/triforce.cpp`, `sega/megatech.cpp`,
+`sega/megaplay.cpp` and `seibu/seibucats.cpp`. The pattern now allows
+`/* ... */` notes before the macro.
+
+Measured: 1781 driver files and 37,187 machines, up from 1775 and 36,721.
+The control walk (`run-native --scan`) over the new build gave the same
+controls; only the build's machine count and the reach of P1 Positional V
+(-128 to 127, was -128 to 126) changed in `panel.txt` and
+`waterbox.config`. ggxx, cspike and megatech are now known names (the New
+Project answer lists their files instead of refusing them); a misspelt name
+is still refused. MAME marks every Naomi game not working (its GAME_FLAGS
+include MACHINE_NOT_WORKING), and the core says so.
+
+The whole test script, on jaffanator01: 56 passed, 0 failed, 2 skipped
+(Fatal Fury 3 and Rampart: their sets are not here); Super Street Fighter II
+Turbo, Shinobi and Crypt Killer ran as before.
+
+Not proved: no Naomi, Chihiro, Triforce, Mega-Tech, Mega Play or Seibu Cats
+game was run (none of their complete sets is here).

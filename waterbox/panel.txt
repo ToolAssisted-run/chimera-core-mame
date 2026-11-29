@@ -1,5 +1,5 @@
 # The controls the package declares: every control at least one of the
-# 36721 machines of the build has. Written by gen-config.py from
+# 37187 machines of the build has. Written by gen-config.py from
 # run-native --scan; the core compiles this list in. Do not edit.
 button P1_JOYSTICK_UP
 button P1_JOYSTICK_DOWN
@@ -286,7 +286,7 @@ axis P1_PADDLE_V -32512 32767
 axis P2_PADDLE_V -7 7
 axis P1_POSITIONAL -31 127
 axis P2_POSITIONAL -31 62
-axis P1_POSITIONAL_V -128 126
+axis P1_POSITIONAL_V -128 127
 axis P2_POSITIONAL_V -3 5
 axis P3_POSITIONAL_V -3 3
 axis P4_POSITIONAL_V -3 3
