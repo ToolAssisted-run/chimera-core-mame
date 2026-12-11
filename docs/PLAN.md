@@ -350,3 +350,22 @@ Turbo, Shinobi and Crypt Killer ran as before.
 
 Not proved: no Naomi, Chihiro, Triforce, Mega-Tech, Mega Play or Seibu Cats
 game was run (none of their complete sets is here).
+
+## 2026-12-11: the test script runs Chimera's turbo states check
+
+Chimera's Turbo seek runs frames without drawing them
+(`SetRenderingEnabled(0)`) and stores states on the way. Such a state must
+be the same bytes as one stored after the same frames drawn, or TAStudio's
+state history check reports it as bad. The owner decided that every core's
+test script checks this (user-decided, 2026-12-10). This core already
+passes: `SetRenderingEnabled` is ignored and MAME draws every frame.
+
+`run-gate.sh` now runs `chimera-run --check-turbo-states 100,200,300` on
+Pong in Chimera's engine, with the 300-frame movie the Pong test records
+(the ball moves in every frame), and fails when a frame differs. It ran
+against the published package of this commit (nightly-2026-11-29,
+06ccdc03), through the gate's own lines with its helpers, not the whole
+gate, which builds MAME twice: the same at all three frames, states of
+about 15.5 MB, 8.2 s for the check's four runs. With a stand-in
+`chimera-run` that reports a difference, the test failed; the core itself
+was not broken on purpose, which needs a build.

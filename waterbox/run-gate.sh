@@ -497,6 +497,15 @@ zipfile.ZipFile(sys.argv[1], 'w').close()" "$work/pong.zip"
 	: > "$work/empty.movie"
 	crun_game "$pkg" "$work/pong.zip" "$work/empty.movie" --frames 300 --record "$work/pong.rec" > "$work/pong.engine" 2>&1 || true
 	check "pong: runs in Chimera's engine" "300 frames" grep -q '^frames=300' "$work/pong.engine"
+	# A Turbo seek runs frames without drawing them and stores states on the
+	# way: each must be the same bytes as a state stored after the same frames
+	# drawn (Chimera's turbo states check). The movie just recorded: Pong's
+	# ball moves in every frame.
+	crun_game "$pkg" "$work/pong.zip" "$work/pong.rec" --check-turbo-states 100,200,300 \
+		> "$work/pong.turbo" 2>&1 && turbo_rc=0 || turbo_rc=$?
+	check "pong: a state stored drawn or not is the same" \
+		"frames 100, 200 and 300 (Turbo seek): $(grep -c ': the same' "$work/pong.turbo") the same; $(grep -m1 -A1 'differs\|rror' "$work/pong.turbo" | tr '\n' ' ' | cut -c1-100)" \
+		sh -c "[ $turbo_rc = 0 ] && [ \$(grep -c ': the same' '$work/pong.turbo') = 3 ]"
 	# asked of a project of the game, as the New Project window asks (a game
 	# runs only in a project, Chimera 2026-10-26)
 	sdir="$(mktemp -d "$work/project.XXXXXX")"
@@ -505,6 +514,7 @@ zipfile.ZipFile(sys.argv[1], 'w').close()" "$work/pong.zip"
 	check "pong: the engine gets the database's answer" "" grep -q "This machine needs no files" "$work/pong.engine.suggest"
 else
 	report SKIP "pong: runs in Chimera's engine" "no chimera-run at $run, or no package"
+	report SKIP "pong: a state stored drawn or not is the same" "no chimera-run at $run, or no package"
 fi
 tests="$chimera_root/build/meson-linux/source/ui/test-packages"
 if [ -x "$tests" ] && [ -f "$pkg" ]; then
